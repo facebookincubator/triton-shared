@@ -267,6 +267,13 @@ LogicalResult MaskState::minStateScalar(const MaskState &lhsState,
   //   ... = tl.load(some_ptr, mask=scalar & mask, other=0)
   auto &scalarState = lhsState.scalar ? lhsState : rhsState;
   auto &nonScalarState = lhsState.scalar ? rhsState : lhsState;
+  if (nonScalarState.dims.empty()) {
+    LLVM_DEBUG({
+      InFlightDiagnostic diag = emitRemark(
+          loc, "MaskAnalysis failed for scalar conjunction with empty dims");
+    });
+    return failure();
+  }
   for (uint32_t i = 0; i < nonScalarState.getRank(); i++) {
     auto nonScalarDim = nonScalarState.dims[i];
     dims.push_back(selectOFRs(scalarState.scalar, nonScalarDim,

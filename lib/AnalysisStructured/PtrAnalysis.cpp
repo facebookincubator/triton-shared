@@ -117,6 +117,11 @@ static Value applyUnstructuredMask(Operation *op, Value ptr,
     return nullptr;
   }
   // Clear the mask size for gather/scatter dim.
+  if (dim >= mstate.dims.size()) {
+    LLVM_DEBUG(op->emitRemark(
+        "MaskAnalysis failed for unstructured mask with empty dims"));
+    return nullptr;
+  }
   mstate.dims[dim] = OpFoldResult(builder.getI32IntegerAttr(0));
   return ptr;
 }
